@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mon App Java</title>
+    <style>
+        body { font-family: Arial; text-align: center; margin-top: 50px; }
+        button { padding: 10px 20px; font-size: 16px; cursor: pointer; }
+        #result { margin-top: 20px; font-size: 18px; color: blue; }
+    </style>
+</head>
+<body>
+    <h1>Frontend + Backend Java</h1>
+    <button onclick="callAPI()">Appeler Backend</button>
+    <p id="result"></p>
+
+    <script>
+        async function callAPI() {
+            const response = await fetch('/api/hello');
+            const data = await response.text();
+            document.getElementById('result').innerHTML = data;
+        }
+    </script>
+</body>
+</html>
