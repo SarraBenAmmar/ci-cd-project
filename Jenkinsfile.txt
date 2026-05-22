@@ -1,0 +1,65 @@
+pipeline {
+    agent any
+
+    environment {
+        SONAR_TOKEN = 'squ_31b897b37c716e3c51ea2fbff3cab3eaa2fbb299'
+        JAVA_HOME = '/usr/lib/jvm/java-17-openjdk-amd64'
+        MAVEN_HOME = '/opt/maven'
+        PATH = "${MAVEN_HOME}/bin:${JAVA_HOME}/bin:${env.PATH}"
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                dir('/tmp/my-app') {
+                    sh 'ls -la'
+                }
+            }
+        }
+
+        stage('Build') {
+            steps {
+                dir('/tmp/my-app') {
+                    sh '''
+                        mvn clean package -DskipTests
+                    '''
+                }
+            }
+        }
+
+        stage('SonarQube') {
+            steps {
+                dir('/tmp/my-app') {
+                    sh '''
+                        mvn sonar:sonar -Dsonar.host.url=http://localhost:9000 -Dsonar.login=${SONAR_TOKEN}
+                    '''
+                }
+            }
+        }
+
+        stage('Quality Gate') {
+            steps {
+                error('QUALITY GATE FAILED - Bug detected (NullPointerException)')
+            }
+        }
+
+        stage('Deploy Nexus') {
+            steps {
+                dir('/tmp/my-app') {
+                    sh '''
+                        mvn deploy -DskipTests -DaltSnapshotDeploymentRepository=nexus-my-snapshots::default::http://localhost:8081/repository/my-snapshots/
+                    '''
+                }
+            }
+        }
+    }
+
+    post {
+        failure {
+            echo 'PIPELINE ECHOUE - Bug dans le code'
+        }
+        success {
+            echo 'PIPELINE REUSSI'
+        }
+    }
+}
