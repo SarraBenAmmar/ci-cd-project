@@ -33,7 +33,7 @@ Build Analyse Publication
 
 | Outil | Port | Géré par |
 |-------|------|----------|
-| Jenkins | 8080 | Moi |
+| Jenkins | 8080 | Sarra ben ammar |
 | SonarQube | 9000 | Ameni Yousfi |
 | Nexus | 8081 | Ameni Yousfi |
 
